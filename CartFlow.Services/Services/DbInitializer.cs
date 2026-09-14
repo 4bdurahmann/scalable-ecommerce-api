@@ -129,7 +129,7 @@ public static class DbInitializer
         }
         await db.SaveChangesAsync();
 
-        // Seed user
+        // Seed users
         if (!await db.Users.AnyAsync(u => u.Email == "ahmed@example.com"))
         {
             db.Users.Add(new User
@@ -140,6 +140,20 @@ public static class DbInitializer
                 Password = "123456",
                 UserRole = Role.CUSTOMER,
                 Phone = "01001234567"
+            });
+            await db.SaveChangesAsync();
+        }
+
+        if (!await db.Users.AnyAsync(u => u.Email == "admin@cartflow.com"))
+        {
+            db.Users.Add(new User
+            {
+                FirstName = "Admin",
+                LastName = "User",
+                Email = "admin@cartflow.com",
+                Password = "Admin123!",
+                UserRole = Role.ADMIN,
+                Phone = "01000000000"
             });
             await db.SaveChangesAsync();
         }

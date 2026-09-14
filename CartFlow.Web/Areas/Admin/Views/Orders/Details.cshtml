@@ -1,0 +1,55 @@
+@model CartFlow.Data.Entities.Order
+@using CartFlow.Data.Enums
+@{
+    ViewData["Title"] = $"Order #{Model.Id}";
+}
+<div class="row g-3">
+    <div class="col-lg-8">
+        <div class="admin-table p-3 mb-3">
+            <h6>Order Information</h6>
+            <div class="row g-2 small">
+                <div class="col-6"><strong>Customer:</strong> @Model.User.FirstName @Model.User.LastName (@Model.User.Email)</div>
+                <div class="col-6"><strong>Date:</strong> @Model.OrderDate.ToString("yyyy-MM-dd HH:mm")</div>
+                <div class="col-6"><strong>Payment:</strong> @Model.PaymentMethod @if(Model.StripePaymentIntentId!=null){<span class="text-muted">(@Model.StripePaymentIntentId)</span>}</div>
+                <div class="col-6"><strong>Total:</strong> EGP @Model.TotalPrice.ToString("N2") (@Model.TotalQuantity items)</div>
+                <div class="col-12"><strong>Address:</strong> @Model.AddressLine1, @Model.City, @Model.State, @Model.PostalCode, @Model.Country</div>
+            </div>
+        </div>
+        <div class="admin-table">
+            <div class="p-3 border-bottom"><h6 class="mb-0">Items</h6></div>
+            <div class="table-responsive">
+                <table class="table mb-0">
+                    <thead><tr><th>Product</th><th>Qty</th><th>Price</th><th>Line Total</th></tr></thead>
+                    <tbody>
+                    @foreach (var oi in Model.OrderItems)
+                    {
+                        <tr>
+                            <td>@oi.Product.Name</td>
+                            <td>@oi.Quantity</td>
+                            <td>EGP @oi.Price.ToString("N2")</td>
+                            <td>EGP @((oi.Quantity * oi.Price).ToString("N2"))</td>
+                        </tr>
+                    }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="admin-table p-3">
+            <h6>Update Status</h6>
+            <p class="small text-muted">Current: <span class="badge admin-badge status-@Model.OrderStatus.ToString().ToLower()">@Model.OrderStatus</span></p>
+            <form asp-action="UpdateStatus" method="post">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <select name="status" class="form-select form-select-sm mb-2">
+                    @foreach (var s in Enum.GetNames(typeof(Status)))
+                    {
+                        <option value="@s" selected="@(s==Model.OrderStatus.ToString())">@s</option>
+                    }
+                </select>
+                <button class="btn btn-sm btn-primary w-100">Update</button>
+            </form>
+            <a asp-action="Index" class="btn btn-sm btn-outline-secondary w-100 mt-2">Back to orders</a>
+        </div>
+    </div>
+</div>

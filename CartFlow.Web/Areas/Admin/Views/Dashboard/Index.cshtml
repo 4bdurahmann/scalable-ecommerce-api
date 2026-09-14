@@ -1,0 +1,108 @@
+@model CartFlow.Web.Areas.Admin.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="admin-stats">
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">Total Revenue</div>
+        <div class="admin-stat-value">EGP @Model.TotalRevenue.ToString("N2")</div>
+        <div class="admin-stat-sub">@Model.TotalOrders orders</div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">Products</div>
+        <div class="admin-stat-value">@Model.TotalProducts</div>
+        <div class="admin-stat-sub">@Model.LowStockCount low stock</div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">Categories</div>
+        <div class="admin-stat-value">@Model.TotalCategories</div>
+    </div>
+    <div class="admin-stat-card">
+        <div class="admin-stat-label">Users</div>
+        <div class="admin-stat-value">@Model.TotalUsers</div>
+    </div>
+</div>
+
+<div class="row g-3">
+    <div class="col-lg-7">
+        <div class="admin-table">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Recent Orders</h6>
+                <a asp-area="Admin" asp-controller="Orders" asp-action="Index" class="btn btn-sm btn-outline-primary">View all</a>
+            </div>
+            @if (!Model.RecentOrders.Any())
+            {
+                <div class="p-4 text-center text-muted">No orders yet.</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-hover mb-0">
+                        <thead><tr><th>#</th><th>Customer</th><th>Total</th><th>Status</th><th>Date</th></tr></thead>
+                        <tbody>
+                        @foreach (var o in Model.RecentOrders)
+                        {
+                            <tr>
+                                <td><a asp-area="Admin" asp-controller="Orders" asp-action="Details" asp-route-id="@o.Id">#@o.Id</a></td>
+                                <td>@o.User.FirstName @o.User.LastName</td>
+                                <td>EGP @o.TotalPrice.ToString("N2")</td>
+                                <td><span class="badge admin-badge status-@o.OrderStatus.ToString().ToLower()">@o.OrderStatus</span></td>
+                                <td>@o.OrderDate.ToString("MMM dd")</td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-5">
+        <div class="admin-table mb-3">
+            <div class="p-3 border-bottom"><h6 class="mb-0">Orders by Status</h6></div>
+            <div class="p-3">
+                @if (!Model.OrdersByStatus.Any())
+                {
+                    <span class="text-muted small">No data</span>
+                }
+                else
+                {
+                    @foreach (var kv in Model.OrdersByStatus)
+                    {
+                        <div class="d-flex justify-content-between align-items-center py-1">
+                            <span class="badge admin-badge status-@kv.Key.ToLower()">@kv.Key</span>
+                            <strong>@kv.Value</strong>
+                        </div>
+                    }
+                }
+            </div>
+        </div>
+        <div class="admin-table">
+            <div class="p-3 border-bottom d-flex justify-content-between align-items-center">
+                <h6 class="mb-0">Low Stock (&lt; 10)</h6>
+                <a asp-area="Admin" asp-controller="Products" asp-action="Index" class="btn btn-sm btn-outline-primary">Manage</a>
+            </div>
+            @if (!Model.LowStockProducts.Any())
+            {
+                <div class="p-4 text-center text-muted small">All stocked</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Product</th><th>Stock</th></tr></thead>
+                        <tbody>
+                        @foreach (var p in Model.LowStockProducts)
+                        {
+                            <tr>
+                                <td>@p.Name <span class="text-muted small">(@p.Category?.Name)</span></td>
+                                <td><span class="badge @(p.StockQuantity == 0 ? "bg-danger" : "bg-warning text-dark")">@p.StockQuantity</span></td>
+                            </tr>
+                        }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>

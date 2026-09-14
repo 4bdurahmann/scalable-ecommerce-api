@@ -1,0 +1,53 @@
+@model List<CartFlow.Data.Entities.Review>
+@{
+    ViewData["Title"] = "Reviews";
+    int? productId = ViewBag.ProductId;
+    int page = ViewBag.Page;
+    int totalPages = ViewBag.TotalPages;
+    int total = ViewBag.Total;
+    var products = (List<CartFlow.Data.Entities.Product>)ViewBag.Products;
+}
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-5">
+        <select name="productId" class="form-select form-select-sm">
+            <option value="">All products</option>
+            @foreach (var p in products) { <option value="@p.Id" selected="@(productId==p.Id)">@p.Name</option> }
+        </select>
+    </div>
+    <div class="col-md-3 d-flex gap-2">
+        <button class="btn btn-sm btn-outline-primary">Filter</button>
+        <a asp-action="Index" class="btn btn-sm btn-outline-secondary">Clear</a>
+    </div>
+</form>
+<div class="text-muted small mb-2">@total reviews</div>
+<div class="admin-table">
+    <div class="table-responsive">
+        <table class="table table-hover mb-0">
+            <thead><tr><th>Product</th><th>User</th><th>Rate</th><th>Comment</th><th>Date</th><th></th></tr></thead>
+            <tbody>
+            @foreach (var r in Model)
+            {
+                <tr>
+                    <td><a asp-area="" asp-controller="Products" asp-action="Details" asp-route-id="@r.ProductId">@r.Product.Name</a></td>
+                    <td>@r.User.FirstName @r.User.LastName<div class="small text-muted">@r.User.Email</div></td>
+                    <td><span class="badge bg-warning text-dark">@r.Rate / 5</span></td>
+                    <td style="max-width:280px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="@r.Comment">@r.Comment</td>
+                    <td class="small">@r.CreatedAt.ToString("yyyy-MM-dd")</td>
+                    <td>
+                        <form asp-action="Delete" asp-route-id="@r.Id" method="post" onsubmit="return confirm('Delete review?');">
+                            <button class="btn btn-sm btn-outline-danger">Delete</button>
+                        </form>
+                    </td>
+                </tr>
+            }
+            </tbody>
+        </table>
+    </div>
+    @if (!Model.Any()) { <div class="p-4 text-center text-muted">No reviews.</div> }
+</div>
+@if (totalPages > 1)
+{
+    <nav class="mt-3"><ul class="pagination pagination-sm">
+        @for (int i = 1; i <= totalPages; i++) { <li class="page-item @(i==page?"active":"")"><a class="page-link" asp-action="Index" asp-route-productId="@productId" asp-route-page="@i">@i</a></li> }
+    </ul></nav>
+}
